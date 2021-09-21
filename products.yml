@@ -1,0 +1,88 @@
+---
+   - name: push EMS JAR Files
+     debug:
+      msg: "pushing  EMS JAR Files"
+
+   - name: "Finding files in remote server"
+     find:
+       paths: "/opt/tibco/product/ems/8.5/components/shared/1.0.0/plugins"
+       pattern: "com.tibco*"
+     register: remote_server_files
+     when: "ansible_host in fetch_servers"
+    
+   - name: "Fetching files from remote server"
+     fetch:
+       src: "{{ item }}"
+       dest: "{{ ansible_master_server_path }}"
+     with_items: "{{ remote_server_files | json_query('results[*].files[*].path') }}"
+     register: fetch_remote_files
+     when: "ansible_host in fetch_servers"
+    
+   - name: "Finding local files to copy in server"
+     find:
+       paths: "{{ ansible_master_server_path }}"
+       pattern: "com.tibco*"
+     register: copy_files
+     delgate: localhost
+     
+   - name: "Copy files to remote servers"
+     copy:
+       src: "{{ item }}"
+       dest: "{{ remote_server_path }}"
+     with_items: "{{ copy_files | json_query('results[*].files[*].path') }}"
+     when: "ansible_host in copy_servers"
+
+  #  - name: Fetch the file from the EMS path
+  #    find: 
+  #      paths: "/opt/tibco/product/ems/8.5/components/shared/1.0.0/plugins"
+  #      recurse: no
+  #      patterns: "com.tibco*"
+  #    register: emsclient_to_copy
+
+  #  - name: printing variable with stdout
+  #    debug:
+  #     var: emsclient_to_copy.stdout 
+
+  #  - name: Fetch the file from the EMS to master
+  #    fetch: 
+  #    src: "/opt/tibco/product/ems/8.5/components/shared/1.0.0/plugins/{{ item }}"
+  #    dest: /opt/tibco/image/plugins-{{ inventory_hostname }}
+  #    with_items: emsclient_to_copy.stdout_lines
+  #    flat: true
+     
+  #  with_items: emsclient_to_copy.stdout_lines files
+
+   - name: Changing the variables in the all files
+     find:
+       paths: /opt/tibco/ems/{{EMSPORT}}/
+       patterns: '*'
+       recurse: no
+     register: files_to_change
+
+   - replace:
+          dest: "{{ item.0.path }}"
+          regexp: "{{ item.1 }}"
+          replace: "{{ ems_vars[item.1] }}"
+     with_nested:
+        - "{{ files_to_change.files }}"
+        - "{{ ems_vars.keys()|list }}"
+     notify: ems server start  
+
+   - name: Playbook compelted
+     debug:
+        msg: " playbook compelted"
+     changed_when: true
+     notify: ems server start
+
+  #  - name: Fetch the file from the EMS to master
+  #    run_once: yes
+  #    fetch: src=/opt/tibco/product/ems/8.5/components/shared/1.0.0/plugins dest=/opt/tibco/plugins flat=yes
+    
+  #  - name: Copy the file from master to BW
+  #    copy: src=/opt/tibco/plugins dest=/opt/tibco/product/ems/8.5/components/shared/1.0.0/plugins
+  #    when: inventory_hostname in tibco_group
+
+
+   - name: Playbook compelted
+     debug:
+        msg: " playbook compelted"
