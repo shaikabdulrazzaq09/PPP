@@ -1,0 +1,19 @@
+---
+- name: EMS installation and Congifuration
+  hosts: tibco:tibco_tea
+  gather_facts: false
+  tags:
+    - install_ems 
+  tasks:
+    - name: Gather OS Facts
+      setup:
+        # Only gathers items in list, filters out the rest
+        filter: ansible_os_family
+        gather_subset:
+          - '!all'
+
+    - import_role:
+        name: tibco.variables
+
+    - import_role:
+        name: EMS
