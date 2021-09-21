@@ -1,0 +1,25 @@
+---
+# EMS creation in the all the severes
+
+- name: EMS setup | Creation EMS dir with port
+  include_tasks: ems.yml
+  tags:
+    - install_ems
+  # when: inventory_hostname in tibco_tea
+
+- name: EMS setup | Configuration of EMS 
+  include_tasks: ems_repo.yml
+  tags:
+    - install_ems
+  # when: inventory_hostname in tibco_tea
+
+- name: EMS setup 
+  include_tasks: products.yml
+  tags:
+    - install_ems
+
+- name: EMS setup | Configuration of EMS
+  include_tasks: ems_start.yml
+  tags:
+    - install_ems
+  # when: inventory_hostname in tibco_tea
