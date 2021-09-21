@@ -1,0 +1,14 @@
+---
+- name: TIBCO 
+  hosts: tibco:tibco_tea
+  gather_facts: false
+  vars_files:
+    - roles/tibco.variables/vars/main.yml
+  tasks:
+    - import_role:
+        name: tibco_common
+      tags: common
+
+- import_playbook: ems.yml
+
+- import_playbook: bw.yml
