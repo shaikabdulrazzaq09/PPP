@@ -1,0 +1,1 @@
+tibco_tea_host: "{% for host in groups['tibco_tea'] %}{{ % ansible_hostname if host == inventory_hostname else host }}{% endfor %}"
